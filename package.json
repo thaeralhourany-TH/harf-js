@@ -1,0 +1,30 @@
+{
+  "name": "harf-js",
+  "version": "0.1.0",
+  "description": "Arabic text & RTL utilities: digits, tashkeel, normalization for search, direction detection, Hijri dates, Arabic number words. Zero dependencies.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": ["src", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": ["arabic", "rtl", "tashkeel", "hijri", "arabic-numbers", "i18n", "normalize", "عربي"],
+  "author": "Thaer Alhourany",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thaeralhourany-TH/harf-js.git"
+  },
+  "bugs": "https://github.com/thaeralhourany-TH/harf-js/issues",
+  "homepage": "https://github.com/thaeralhourany-TH/harf-js#readme",
+  "engines": {
+    "node": ">=18"
+  }
+}

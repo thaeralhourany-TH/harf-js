@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حرف · harf-js</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a type foundry's specimen sheet, confident and exact.
+   IDEA: the page behaves like a printed Arabic type specimen with a live proofing bench.
+   PICTURE: one big letter "حرف" set in Kufi, with the live text being transformed beside it.
+   COLOUR and TYPE: ink indigo ground band, white paper, saffron accent; Reem Kufi titles, Plex Arabic body.
+   LAYOUT: specimen band on top, then a bench of live result rows, then number words, hijri, flip, install. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1226);--ink:light-dark(#141a3a,#eceefb);--soft:light-dark(#5a6188,#a3a9cc);--line:light-dark(#e3e5f1,#262c4f);--band:light-dark(#1b2560,#151c45);--panel:light-dark(#f4f5fb,#161b38);--acc:#f2a516}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
+h2{font:700 clamp(26px,3.4vw,36px)/1.15 "Reem Kufi",sans-serif;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--soft);margin:0 0 22px;max-width:62ch}
+code,.mono{font-family:"IBM Plex Mono",monospace;direction:ltr;unicode-bidi:isolate}
+input,textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;width:100%}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:500 15px "IBM Plex Sans Arabic",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.glyph{font:700 clamp(120px,19vw,250px)/.9 "Reem Kufi",sans-serif;color:var(--acc);margin:0;letter-spacing:0}
+.glyph small{display:block;font:500 18px "IBM Plex Mono",monospace;color:#c9cdf0;margin-top:14px;direction:ltr;text-align:right}
+.hero h1{font:700 clamp(30px,4vw,48px)/1.1 "Reem Kufi",sans-serif;margin:0 0 12px;text-wrap:balance}
+.hero p{color:#d5d8f5;margin:0 0 20px;max-width:46ch;font-size:17px}
+.install{display:flex;align-items:center;gap:10px;background:#0f1640;border:1px solid #34408a;border-radius:12px;padding:8px 8px 8px 16px;max-width:420px}
+.install code{flex:1;color:#fff;font-size:16px;text-align:left}
+.install button{background:var(--acc);border:0;color:#1b2560;font-weight:600}
+.stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:22px;color:#c9cdf0;font-size:14px}
+.stats b{display:block;color:#fff;font:600 24px "IBM Plex Mono",monospace}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.glyph{text-align:center}.glyph small{text-align:center}}
+</style>
+<header class="band hero"><div class="wrap">
+  <div>
+    <h1>حرف: أدوات النص العربي لجافاسكربت</h1>
+    <p>بحث ذكي يتجاهل الهمزات والتشكيل، وأرقام عربية، وتاريخ هجري، وكتابة المبالغ بالحروف. بدون أي مكتبات خارجية.</p>
+    <div class="install"><code id="cmd">npm install harf-js</code><button id="copy" type="button">نسخ</button></div>
+    <div class="stats"><div><b>19</b>دالة</div><div><b>0</b>اعتماديات</div><div><b>7.5 KB</b>الحجم</div><div><b>MIT</b>الرخصة</div></div>
+  </div>
+  <p class="glyph">حرف<small>harf-js · v0.1.0</small></p>
+</div></header>
+
+<style>
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.presets button{font-size:14px;min-height:40px}
+.rows{border-top:1.5px solid var(--ink)}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row .fn{font-size:14px;color:var(--soft)}
+.row .out{font-size:18px;overflow-wrap:anywhere}
+.tag{display:inline-block;font:600 13px "IBM Plex Mono",monospace;padding:2px 10px;border-radius:999px;background:var(--acc);color:#1b2560}
+@media(max-width:820px){.bench{grid-template-columns:1fr}}
+@media(max-width:520px){.row{grid-template-columns:1fr;gap:2px}}
+</style>
+<section class="band"><div class="wrap">
+  <h2>جرّب على نصك</h2>
+  <p class="lead">اكتب أي جملة، والنتائج تتغير مباشرة. هذه نفس دوال المكتبة تعمل داخل الصفحة.</p>
+  <div class="bench">
+    <div>
+      <label for="txt" class="fn">النص</label>
+      <textarea id="txt" rows="4">مُحَمَّدٌ يَسْكُنُ فـــي إِرْبِد منذ عام ٢٠١٩</textarea>
+      <div class="presets" id="presets"></div>
+      <label for="q" class="fn" style="display:block;margin-top:18px">ابحث داخل النص (بحث ذكي)</label>
+      <input id="q" value="اربد" autocomplete="off">
+    </div>
+    <div class="rows" id="rows"></div>
+  </div>
+</div></section>
+
+<style>
+.panel{background:var(--panel)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h3{font:700 22px/1.2 "Reem Kufi",sans-serif;margin:0 0 4px}
+.card p{color:var(--soft);font-size:15px;margin:0 0 14px}
+.big{font:600 clamp(22px,2.6vw,28px)/1.35 "IBM Plex Sans Arabic",sans-serif;margin:14px 0 4px;min-height:2.7em;overflow-wrap:anywhere}
+.sub{font-size:14px;color:var(--soft)}
+.flips{display:grid;grid-template-columns:auto auto 1fr;gap:6px 12px;font-size:15px;margin-top:12px}
+.flips span:nth-child(3n+2){color:var(--acc)}
+@media(max-width:900px){.trio{grid-template-columns:1fr}}
+</style>
+<section class="band panel"><div class="wrap">
+  <h2>للفواتير والتواريخ والتصميم</h2>
+  <p class="lead">ثلاث دوال يحتاجها كل مشروع عربي تقريباً.</p>
+  <div class="trio">
+    <div class="card">
+      <h3>المبلغ بالحروف</h3><p><code>toWords</code> و <code>formatCurrency</code></p>
+      <label for="num" class="sub">المبلغ</label>
+      <input id="num" type="number" value="1250" min="0" max="999999999999">
+      <div class="big" id="words"></div><div class="sub" id="money"></div>
+    </div>
+    <div class="card">
+      <h3>التاريخ الهجري</h3><p><code>formatHijri</code> بتقويم أم القرى</p>
+      <label for="date" class="sub">التاريخ الميلادي</label>
+      <input id="date" type="date">
+      <div class="big" id="hijri"></div><div class="sub mono" id="hparts"></div>
+    </div>
+    <div class="card">
+      <h3>قلب الاتجاه</h3><p><code>flip</code> لخصائص CSS وكلاسات Tailwind</p>
+      <label for="cls" class="sub">كلاس أو خاصية</label>
+      <input id="cls" value="ml-4" dir="ltr" autocomplete="off">
+      <div class="big mono" id="flipped"></div>
+      <div class="flips mono" id="flips"></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.code{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+pre{background:var(--band);color:#e8eaff;border-radius:14px;padding:20px;font:14px/1.7 "IBM Plex Mono",monospace;direction:ltr;text-align:left;margin:0;overflow-x:auto}
+pre .c{color:#9aa3e0}pre .s{color:var(--acc)}
+ol{margin:0;padding-inline-start:20px}ol li{margin-bottom:10px}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:820px){.code{grid-template-columns:1fr}}
+</style>
+<section class="band"><div class="wrap code">
+  <div>
+    <h2>بسطر واحد</h2>
+    <p class="lead">تعمل في Node وفي المتصفح، ومعها أنواع TypeScript.</p>
+<pre><span class="c">// بحث في قائمة مدن</span>
+import { looseIncludes, toWords } from <span class="s">'harf-js'</span>;
+
+const cities = [<span class="s">'عمّان'</span>, <span class="s">'إربد'</span>, <span class="s">'الزرقاء'</span>];
+cities.filter(c =&gt; looseIncludes(c, <span class="s">'اربد'</span>));
+<span class="c">// → ['إربد']</span>
+
+toWords(1250);
+<span class="c">// → 'ألف ومئتان وخمسون'</span></pre>
+  </div>
+  <div>
+    <h2>ساهم في المشروع</h2>
+    <p class="lead">المكتبة مفتوحة المصدر، والمساهمات مرحب بها.</p>
+    <ol>
+      <li>صيغ المؤنث والكسور في <code>toWords</code></li>
+      <li>الأعداد الترتيبية: الأول، الثاني، الثالث</li>
+      <li>تحويل الحروف العربية إلى لاتينية</li>
+      <li>مكوّنات React وVue لاتجاه النص التلقائي</li>
+    </ol>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">harf-js · رخصة MIT · Thaer Alhourany · المكتبة جاهزة وغير منشورة على npm بعد.</div></footer>
+
+<script>
+// harf-js — Arabic text & RTL utilities. Zero dependencies.
+
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+
+// Harakat, tanween, shadda, sukun, dagger alef, Quranic marks
+const TASHKEEL_RE = /[ؐ-ًؚ-ٰٟۖ-ۜ۟-۪ۨ-ۭ]/g;
+const TATWEEL_RE = /ـ/g;
+const RTL_CHAR_RE = /[֐-ࣿיִ-﷿ﹰ-﻿]/;
+const LTR_CHAR_RE = /[A-Za-zÀ-ɏͰ-ϿЀ-ӿ]/;
+const ARABIC_CHAR_RE = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
+
+/** Convert Western digits (0-9) to Arabic-Indic digits (٠-٩). */
+function toArabicDigits(input) {
+  return String(input).replace(/[0-9]/g, (d) => ARABIC_DIGITS[d]);
+}
+
+/** Convert Arabic-Indic (٠-٩) and Persian (۰-۹) digits to Western digits (0-9). */
+function toWesternDigits(input) {
+  return String(input)
+    .replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String(PERSIAN_DIGITS.indexOf(d)));
+}
+
+/** Remove harakat / diacritics (tashkeel). "مُحَمَّد" → "محمد" */
+function stripTashkeel(text) {
+  return String(text).replace(TASHKEEL_RE, '');
+}
+
+/** Remove tatweel / kashida. "مـــرحبا" → "مرحبا" */
+function stripTatweel(text) {
+  return String(text).replace(TATWEEL_RE, '');
+}
+
+/**
+ * Normalize Arabic text for search and comparison.
+ * - removes tashkeel and tatweel
+ * - أ إ آ ٱ → ا
+ * - ى → ي
+ * - ؤ → و , ئ → ي
+ * - ة → ه (optional, on by default)
+ * - Arabic/Persian digits → Western digits
+ */
+function normalize(text, options = {}) {
+  const { taMarbuta = true, hamza = true, digits = true } = options;
+  let out = stripTatweel(stripTashkeel(text));
+  out = out.replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي');
+  if (hamza) out = out.replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+  if (taMarbuta) out = out.replace(/ة/g, 'ه');
+  if (digits) out = toWesternDigits(out);
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/** True if the two strings match after Arabic normalization. "إسلام" ≈ "اسلام" */
+function looseEquals(a, b, options) {
+  return normalize(a, options) === normalize(b, options);
+}
+
+/** True if `text` contains `query`, ignoring tashkeel, hamza forms, etc. */
+function looseIncludes(text, query, options) {
+  return normalize(text, options).includes(normalize(query, options));
+}
+
+/** True if the text contains any Arabic letter. */
+function hasArabic(text) {
+  return ARABIC_CHAR_RE.test(String(text));
+}
+
+/**
+ * Detect text direction from the first strong character (like dir="auto").
+ * Returns 'rtl', 'ltr', or 'neutral' (numbers / symbols only).
+ */
+function getDirection(text) {
+  for (const ch of String(text)) {
+    if (RTL_CHAR_RE.test(ch)) return 'rtl';
+    if (LTR_CHAR_RE.test(ch)) return 'ltr';
+  }
+  return 'neutral';
+}
+
+/** Shortcut: getDirection(text) === 'rtl' */
+function isRTL(text) {
+  return getDirection(text) === 'rtl';
+}
+
+/** Ratio (0-1) of Arabic letters among all letters. Useful for mixed text. */
+function arabicRatio(text) {
+  let letters = 0;
+  let arabic = 0;
+  for (const ch of String(text)) {
+    if (ARABIC_CHAR_RE.test(ch) && !/[٠-٩۰-۹ً-ٟـ]/.test(ch)) {
+      letters++;
+      arabic++;
+    } else if (/\p{L}/u.test(ch)) {
+      letters++;
+    }
+  }
+  return letters === 0 ? 0 : arabic / letters;
+}
+
+const FLIP_MAP = {
+  left: 'right', right: 'left',
+  ltr: 'rtl', rtl: 'ltr',
+  'margin-left': 'margin-right', 'margin-right': 'margin-left',
+  'padding-left': 'padding-right', 'padding-right': 'padding-left',
+  'border-left': 'border-right', 'border-right': 'border-left',
+  'text-left': 'text-right', 'text-right': 'text-left',
+  ml: 'mr', mr: 'ml', pl: 'pr', pr: 'pl',
+};
+
+/**
+ * Flip a direction keyword, CSS property or utility class for RTL.
+ * flip('left') → 'right', flip('ml-4') → 'mr-4', flip('text-left') → 'text-right'
+ */
+function flip(value) {
+  const v = String(value);
+  if (FLIP_MAP[v]) return FLIP_MAP[v];
+  const m = v.match(/^(-?)(ml|mr|pl|pr|left|right)-(.+)$/);
+  if (m && FLIP_MAP[m[2]]) return `${m[1]}${FLIP_MAP[m[2]]}-${m[3]}`;
+  for (const [from, to] of Object.entries(FLIP_MAP)) {
+    if (from.includes('-') && v.startsWith(from)) return to + v.slice(from.length);
+  }
+  return v;
+}
+
+/**
+ * Format a number the Arabic way.
+ * formatNumber(1234567.5) → "١٬٢٣٤٬٥٦٧٫٥"
+ * formatNumber(1500, { digits: 'western' }) → "1,500"
+ */
+function formatNumber(value, options = {}) {
+  const { digits = 'arabic', locale = 'ar-JO', ...intl } = options;
+  const numberingSystem = digits === 'arabic' ? 'arab' : 'latn';
+  return new Intl.NumberFormat(`${locale}-u-nu-${numberingSystem}`, intl).format(value);
+}
+
+/**
+ * Format a currency amount in Arabic. Default: Jordanian Dinar.
+ * formatCurrency(12.5) → "١٢٫٥٠٠ د.أ.‏"
+ */
+function formatCurrency(value, currency = 'JOD', options = {}) {
+  return formatNumber(value, { ...options, style: 'currency', currency });
+}
+
+/**
+ * Format a date in the Hijri (Umm al-Qura) calendar.
+ * formatHijri(new Date('2026-03-20')) → "١ شوال ١٤٤٧ هـ"
+ */
+function formatHijri(date = new Date(), options = {}) {
+  const { digits = 'arabic', ...intl } = options;
+  const nu = digits === 'arabic' ? 'arab' : 'latn';
+  const fmt = new Intl.DateTimeFormat(`ar-u-ca-islamic-umalqura-nu-${nu}`, {
+    day: 'numeric', month: 'long', year: 'numeric', ...intl,
+  });
+  return fmt.format(date);
+}
+
+/** Get Hijri date parts as numbers: { year, month, day }. */
+function toHijri(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
+    day: 'numeric', month: 'numeric', year: 'numeric',
+  }).formatToParts(date);
+  const get = (t) => Number(parts.find((p) => p.type === t).value);
+  return { year: get('year'), month: get('month'), day: get('day') };
+}
+
+/**
+ * Make a URL slug that keeps Arabic letters.
+ * slugify('مرحباً بالعالم 2026!') → "مرحبا-بالعالم-2026"
+ */
+function slugify(text) {
+  return toWesternDigits(stripTatweel(stripTashkeel(text)))
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * Wrap text with Unicode direction isolates so mixed Arabic/English
+ * (e.g. names, phone numbers inside Arabic sentences) renders in order.
+ */
+function isolate(text, dir = 'auto') {
+  const open = dir === 'rtl' ? '⁧' : dir === 'ltr' ? '⁦' : '⁨';
+  return `${open}${text}⁩`;
+}
+
+const ONES = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة'];
+const TEENS = ['عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
+const TENS = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+const HUNDREDS = ['', 'مائة', 'مئتان', 'ثلاثمائة', 'أربعمائة', 'خمسمائة', 'ستمائة', 'سبعمائة', 'ثمانمائة', 'تسعمائة'];
+const SCALES = [
+  null,
+  ['ألف', 'ألفان', 'آلاف'],
+  ['مليون', 'مليونان', 'ملايين'],
+  ['مليار', 'ملياران', 'مليارات'],
+];
+
+function under1000(n) {
+  const h = Math.floor(n / 100);
+  const rest = n % 100;
+  const words = [];
+  if (h) words.push(HUNDREDS[h]);
+  if (rest) {
+    if (rest < 10) words.push(ONES[rest]);
+    else if (rest < 20) words.push(TEENS[rest - 10]);
+    else {
+      const o = rest % 10;
+      const t = Math.floor(rest / 10);
+      words.push(o ? `${ONES[o]} و${TENS[t]}` : TENS[t]);
+    }
+  }
+  return words.join(' و');
+}
+
+/**
+ * Spell out a whole number in Arabic words (masculine, nominative).
+ * Handy for invoices and cheques. Supports 0 to 999,999,999,999.
+ * toWords(1250) → "ألف ومئتان وخمسون"
+ */
+function toWords(num) {
+  const n = Math.floor(Math.abs(Number(num)));
+  if (!Number.isFinite(n) || n > 999_999_999_999) throw new RangeError('toWords supports 0 to 999,999,999,999');
+  if (n === 0) return 'صفر';
+  const groups = [];
+  let rest = n;
+  while (rest > 0) {
+    groups.push(rest % 1000);
+    rest = Math.floor(rest / 1000);
+  }
+  const parts = [];
+  for (let i = groups.length - 1; i >= 0; i--) {
+    const g = groups[i];
+    if (!g) continue;
+    if (i === 0) {
+      parts.push(under1000(g));
+    } else {
+      const [one, two, plural] = SCALES[i];
+      if (g === 1) parts.push(one);
+      else if (g === 2) parts.push(two);
+      else if (g >= 3 && g <= 10) parts.push(`${under1000(g)} ${plural}`);
+      else parts.push(`${under1000(g)} ${one}`);
+    }
+  }
+  const words = parts.join(' و');
+  return Number(num) < 0 ? `سالب ${words}` : words;
+}
+
+const harf = {
+  toArabicDigits, toWesternDigits, stripTashkeel, stripTatweel, normalize,
+  looseEquals, looseIncludes, hasArabic, getDirection, isRTL, arabicRatio,
+  flip, formatNumber, formatCurrency, formatHijri, toHijri, slugify, isolate, toWords,
+};
+
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const presets = ['مُحَمَّدٌ يَسْكُنُ فـــي إِرْبِد منذ عام ٢٠١٩', 'Order رقم ٤٥ من مستشفى الأمير', 'Hello, my name is Thaer', 'أَهْلاً وَسَهْلاً بِكُمْ فِي عَمَّان'];
+  $('presets').innerHTML = presets.map((p, i) => `<button type="button" data-i="${i}">${esc(p.slice(0, 22))}…</button>`).join('');
+  $('presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { $('txt').value = presets[b.dataset.i]; bench(); } });
+
+  function bench() {
+    const t = $('txt').value, q = $('q').value;
+    const dir = getDirection(t);
+    const found = q.trim() ? looseIncludes(t, q) : null;
+    const rows = [
+      ['getDirection', `<span class="tag">${dir}</span>`],
+      ['stripTashkeel', esc(stripTashkeel(t))],
+      ['stripTatweel', esc(stripTatweel(t))],
+      ['normalize', esc(normalize(t))],
+      ['toWesternDigits', esc(toWesternDigits(t))],
+      ['toArabicDigits', esc(toArabicDigits(t))],
+      ['slugify', `<span class="mono">${esc(slugify(t))}</span>`],
+      ['arabicRatio', `${Math.round(arabicRatio(t) * 100)}%`],
+      ['looseIncludes', found === null ? '—' : found ? `✓ وُجدت «${esc(q)}» في النص` : `✗ لم تُوجد «${esc(q)}»`],
+    ];
+    $('rows').innerHTML = rows.map(([f, o]) => `<div class="row"><span class="fn mono">${f}</span><span class="out">${o}</span></div>`).join('');
+  }
+
+  function money() {
+    const n = Number($('num').value);
+    try { $('words').textContent = toWords(n); $('money').textContent = formatCurrency(n) + ' · ' + formatNumber(n, { digits: 'western', locale: 'en' }); }
+    catch { $('words').textContent = 'الرقم كبير جداً'; $('money').textContent = ''; }
+  }
+
+  const today = new Date();
+  $('date').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  function hijri() {
+    const [y, m, d] = $('date').value.split('-').map(Number);
+    if (!y) return;
+    const dt = new Date(y, m - 1, d, 12);
+    $('hijri').textContent = formatHijri(dt);
+    const p = toHijri(dt);
+    $('hparts').textContent = `{ year: ${p.year}, month: ${p.month}, day: ${p.day} }`;
+  }
+
+  function flipIt() { $('flipped').textContent = '→ ' + flip($('cls').value.trim()); }
+  $('flips').innerHTML = ['left', 'pl-2', 'text-right', 'margin-left'].map((v) => `<span>${v}</span><span>→</span><span>${flip(v)}</span>`).join('');
+
+  $('txt').addEventListener('input', bench); $('q').addEventListener('input', bench);
+  $('num').addEventListener('input', money); $('date').addEventListener('input', hijri); $('cls').addEventListener('input', flipIt);
+  $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText('npm install harf-js'); $('copy').textContent = 'تم النسخ'; } catch { $('copy').textContent = 'انسخ يدوياً'; } setTimeout(() => ($('copy').textContent = 'نسخ'), 1800); });
+
+  bench(); money(); hijri(); flipIt();
+}
+</script>
+</body>
+</html>
